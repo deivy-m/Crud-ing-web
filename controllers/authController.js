@@ -24,7 +24,7 @@ exports.postLogin = async (req, res) => {
     req.session.userId = user._id;
     req.session.userName = user.nombre;
     req.session.rol = user.rol;
-    res.redirect(user.rol === 'admin' ? '/services' : '/cliente');
+    res.redirect(user.rol === 'admin' ? '/dashboard' : '/cliente');
   } catch (error) {
     res.render('auth/login', { error: 'Error en el servidor' });
   }

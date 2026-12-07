@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/nav-admin', { active: 'dashboard', user }) %>
+  <div class="container">
+    <div class="page-header">
+      <h2>Panel de Estadísticas</h2>
+      <a href="/appointments" class="btn btn-sm">Gestionar Citas</a>
+    </div>
+
+    <!-- Tarjetas de resumen financiero y operativo -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Ganancias Totales</span>
+        <span class="stat-value stat-green">$<%= resumen.gananciasTotales.toFixed(2) %></span>
+        <span class="muted"><%= resumen.porEstado.completada %> citas completadas</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ganancia Neta (Local)</span>
+        <span class="stat-value">$<%= resumen.gananciaNeta.toFixed(2) %></span>
+        <span class="muted">Comisiones: $<%= resumen.comisionesTotales.toFixed(2) %></span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ingresos en Agenda</span>
+        <span class="stat-value stat-blue">$<%= resumen.ingresosProyectados.toFixed(2) %></span>
+        <span class="muted"><%= resumen.porEstado.pendiente + resumen.porEstado.confirmada %> citas próximas</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ticket Promedio</span>
+        <span class="stat-value">$<%= resumen.ticketPromedio.toFixed(2) %></span>
+        <span class="muted"><%= resumen.totalClientes %> clientes · <%= resumen.barberosActivos %> barberos</span>
+      </div>
+    </div>
+
+    <!-- Barberos disponibles, desempeño y comisión -->
+    <div class="card">
+      <h3>Barberos Disponibles — Desempeño y Comisiones</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Barbero</th>
+              <th>Categoría</th>
+              <th>% Comisión</th>
+              <th>Completadas</th>
+              <th>En Agenda</th>
+              <th>Total Generado</th>
+              <th>Comisión Barbero</th>
+              <th>Neto Local</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% desempenoBarberos.forEach(b => { %>
+              <tr>
+                <td><strong><%= b.nombre %></strong></td>
+                <td><%= b.categoria %></td>
+                <td><%= b.tasaPorcentaje %>%</td>
+                <td><%= b.completadas %></td>
+                <td><%= b.agendadas %></td>
+                <td>$<%= b.generado.toFixed(2) %></td>
+                <td><strong>$<%= b.comision.toFixed(2) %></strong></td>
+                <td>$<%= b.netoLocal.toFixed(2) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Agenda próxima del negocio -->
+    <div class="card">
+      <div class="page-header">
+        <h3>Agenda Próxima (<%= agenda.length %>)</h3>
+        <a href="/appointments" class="btn btn-secondary btn-sm">Ver todas</a>
+      </div>
+      <% if (agenda.length === 0) { %>
+        <p class="muted">No hay citas pendientes ni confirmadas en agenda.</p>
+      <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Cliente</th>
+              <th>Barbero</th>
+              <th>Servicio</th>
+              <th>Precio</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% agenda.forEach(c => { %>
+              <tr>
+                <td><%= c.fecha %></td>
+                <td><%= c.hora %></td>
+                <td><%= c.cliente ? c.cliente.nombre : '(eliminado)' %></td>
+                <td><%= c.barbero ? c.barbero.nombre : '(eliminado)' %></td>
+                <td><%= c.servicio ? c.servicio.nombre : '(eliminado)' %></td>
+                <td>$<%= c.precioFinal.toFixed(2) %></td>
+                <td><span class="badge badge-<%= c.estado %>"><%= c.estado %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Servicios más solicitados y resumen de estados -->
+    <div class="card">
+      <h3>Servicios Más Solicitados</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Servicio</th>
+              <th>Precio Base</th>
+              <th>Citas Solicitadas</th>
+              <th>Completadas</th>
+              <th>Ingresos Generados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% resumenServicios.forEach(s => { %>
+              <tr>
+                <td><%= s.nombre %></td>
+                <td>$<%= s.precioBase %></td>
+                <td><%= s.solicitudes %></td>
+                <td><%= s.completadas %></td>
+                <td>$<%= s.ingresos.toFixed(2) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted mt-12">
+        Resumen total de citas (<%= resumen.totalCitas %>):
+        <strong><%= resumen.porEstado.completada %></strong> completadas ·
+        <strong><%= resumen.porEstado.confirmada %></strong> confirmadas ·
+        <strong><%= resumen.porEstado.pendiente %></strong> pendientes ·
+        <strong><%= resumen.porEstado.cancelada %></strong> canceladas
+      </p>
+    </div>
+  </div>
+</body>
+</html>

@@ -7,6 +7,6 @@ exports.soloAdmin = (req, res, next) => {
 
 exports.soloCliente = (req, res, next) => {
   if (!req.session || !req.session.userId) return res.redirect('/auth/login');
-  if (req.session.rol !== 'cliente') return res.redirect('/services');
+  if (req.session.rol !== 'cliente') return res.redirect('/dashboard');
   next();
 };

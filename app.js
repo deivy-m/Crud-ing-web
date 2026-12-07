@@ -29,6 +29,7 @@ app.use('/auth', require('./routes/authRoutes'));
 
 // Rutas de administración
 // (solo accesibles con rol admin)
+app.use('/dashboard', soloAdmin, require('./routes/dashboardRoutes'));
 app.use('/services', soloAdmin, require('./routes/serviceRoutes'));
 app.use('/barbers', soloAdmin, require('./routes/barberRoutes'));
 app.use('/seasons', soloAdmin, require('./routes/seasonRoutes'));
