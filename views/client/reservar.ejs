@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head><title>Reservar Cita</title></head>
+<body>
+  <h2>Reservar Cita</h2>
+  <p>Bienvenido, <strong><%= user %></strong> |
+    <a href="/cliente">Inicio</a> |
+    <a href="/cliente/reservar">Reservar</a> |
+    <a href="/cliente/mis-citas">Mis Citas</a> |
+    <a href="/auth/logout">Cerrar Sesión</a>
+  </p>
+  <hr>
+
+  <% if (error) { %><p style="color:red;"><%= error %></p><% } %>
+
+  <form action="/cliente/reservar" method="GET">
+    <label>Servicio:</label>
+    <select name="servicioId" required>
+      <option value="">-- Seleccionar --</option>
+      <% services.forEach(s => { %>
+        <option value="<%= s._id %>" <%= valores.servicioId == s._id ? 'selected' : '' %>><%= s.nombre %> ($<%= s.precio %> - <%= s.duracion %> min)</option>
+      <% }) %>
+    </select><br><br>
+
+    <label>Barbero:</label>
+    <select name="barberId" required>
+      <option value="">-- Seleccionar --</option>
+      <% barbers.forEach(b => { %>
+        <option value="<%= b._id %>" <%= valores.barberId == b._id ? 'selected' : '' %>><%= b.nombre %> (<%= b.categoria %>)</option>
+      <% }) %>
+    </select><br><br>
+
+    <label>Fecha:</label>
+    <input type="date" name="fecha" min="<%= hoy %>" value="<%= valores.fecha %>" required><br><br>
+
+    <label>Hora (10:00 AM a 8:00 PM):</label>
+    <select name="hora">
+      <option value="">-- Seleccionar horario --</option>
+      <% horas.forEach(h => { %>
+        <% const ocupada = ocupadas.includes(h); %>
+        <option value="<%= h %>" <%= valores.hora == h ? 'selected' : '' %> <%= ocupada ? 'disabled' : '' %>><%= h %><%= ocupada ? ' (ocupada)' : '' %></option>
+      <% }) %>
+    </select><br><br>
+
+    <button type="submit">Ver disponibilidad y precio</button>
+    <button type="submit" formaction="/cliente/reservar" formmethod="POST">Confirmar Reserva</button>
+  </form>
+
+  <% if (resultado) { %>
+    <hr>
+    <h3>Precio de tu cita</h3>
+    <p><strong>Servicio:</strong> <%= resultado.servicio %></p>
+    <p><strong>Barbero:</strong> <%= resultado.barbero %></p>
+    <p><strong>Fecha y Hora:</strong> <%= resultado.fecha %> a las <%= resultado.hora %></p>
+    <p><strong>Precio Base:</strong> $<%= resultado.precioBase %></p>
+    <p><strong>Precio Final:</strong> <span style="font-size:20px; color:green; font-weight:bold;">$<%= resultado.precioFinal %></span></p>
+    <table border="1" cellpadding="6">
+      <thead><tr><th>Regla</th><th>Detalle</th><th>Ajuste</th></tr></thead>
+      <tbody>
+        <% resultado.factoresAplicados.forEach(f => { %>
+          <tr><td><%= f.nombre %></td><td><%= f.descripcion %></td><td><%= f.porcentaje %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</body>
+</html>

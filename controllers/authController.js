@@ -6,7 +6,8 @@ exports.getRegister = (req, res) => res.render('auth/register', { error: null })
 exports.postRegister = async (req, res) => {
   try {
     const { nombre, email, password } = req.body;
-    await User.create({ nombre, email, password });
+    // El registro público siempre crea clientes (el rol admin se asigna con scripts/seedAdmin.js)
+    await User.create({ nombre, email, password, rol: 'cliente' });
     res.redirect('/auth/login');
   } catch (error) {
     res.render('auth/register', { error: 'Error al registrar usuario: ' + error.message });
@@ -22,7 +23,8 @@ exports.postLogin = async (req, res) => {
     }
     req.session.userId = user._id;
     req.session.userName = user.nombre;
-    res.redirect('/services');
+    req.session.rol = user.rol;
+    res.redirect(user.rol === 'admin' ? '/services' : '/cliente');
   } catch (error) {
     res.render('auth/login', { error: 'Error en el servidor' });
   }

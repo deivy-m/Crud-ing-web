@@ -203,7 +203,10 @@ exports.updateBarber = async (req, res) => {
 
 exports.deleteBarber = async (req, res) => {
   try {
-    await Barber.findByIdAndDelete(req.params.id);
+    const Appointment = require('../models/Appointment');
+      const activas = await Appointment.countDocuments({ barbero: req.params.id, estado: { $in: ['pendiente', 'confirmada'] } });
+      if (activas > 0) return res.status(400).send('No se puede eliminar: el barbero tiene citas activas. <a href="/barbers">Volver</a>');
+      await Barber.findByIdAndDelete(req.params.id);
     res.redirect('/barbers');
   } catch (error) {
     res.redirect('/barbers');

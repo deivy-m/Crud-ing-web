@@ -4,7 +4,8 @@ const bcrypt = require('bcryptjs');
 const userSchema = new mongoose.Schema({
   nombre: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: true }
+  password: { type: String, required: true },
+  rol: { type: String, enum: ['admin', 'cliente'], default: 'cliente' }
 });
 
 // Encriptar contraseña antes de guardar (Versión limpia con async/await sin callback 'next')
