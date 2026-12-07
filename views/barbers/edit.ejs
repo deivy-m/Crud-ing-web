@@ -1,23 +1,48 @@
 <!DOCTYPE html>
-<html>
-<head><title>Editar Barbero</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Barbero - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Editar Barbero</h2>
-  <% if (error) { %><p style="color:red;"><%= error %></p><% } %>
-  <form action="/barbers/update/<%= barber._id %>" method="POST">
-    <label>Nombre:</label> <input type="text" name="nombre" value="<%= barber.nombre %>" required><br><br>
-    <label>Cédula:</label> <input type="text" name="cedula" maxlength="10" value="<%= barber.cedula %>" required><br><br>
-    <label>Email:</label> <input type="email" name="email" value="<%= barber.email %>" required><br><br>
-    <label>Teléfono:</label> <input type="text" name="telefono" value="<%= barber.telefono %>" required><br><br>
-    <label>Categoría:</label>
-    <select name="categoria" required>
-      <option value="Junior" <%= barber.categoria === 'Junior' ? 'selected' : '' %>>Junior</option>
-      <option value="Senior" <%= barber.categoria === 'Senior' ? 'selected' : '' %>>Senior</option>
-      <option value="Master" <%= barber.categoria === 'Master' ? 'selected' : '' %>>Master</option>
-    </select><br><br>
-    <button type="submit">Actualizar</button>
-  </form>
-  <br>
-  <a href="/barbers">Volver</a>
+  <%- include('../partials/nav-admin', { active: 'barbers' }) %>
+  <div class="container-sm">
+    <div class="card">
+      <div class="page-header"><h2>Editar Barbero</h2></div>
+      <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+      <form action="/barbers/update/<%= barber._id %>" method="POST">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" name="nombre" value="<%= barber.nombre %>" required>
+        </div>
+        <div class="form-group">
+          <label>Cédula</label>
+          <input type="text" name="cedula" maxlength="10" value="<%= barber.cedula %>" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="<%= barber.email %>" required>
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" name="telefono" value="<%= barber.telefono %>" required>
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select name="categoria" required>
+            <option value="Junior" <%= barber.categoria === 'Junior' ? 'selected' : '' %>>Junior</option>
+            <option value="Senior" <%= barber.categoria === 'Senior' ? 'selected' : '' %>>Senior</option>
+            <option value="Master" <%= barber.categoria === 'Master' ? 'selected' : '' %>>Master</option>
+          </select>
+        </div>
+        <div class="btn-group">
+          <button type="submit">Actualizar</button>
+          <a href="/barbers" class="btn btn-secondary">Volver</a>
+        </div>
+      </form>
+    </div>
+  </div>
 </body>
 </html>

@@ -1,0 +1,207 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  margin: 0;
+  background: #f4f6f9;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+/* Barra superior */
+.navbar {
+  background: #1e293b;
+  color: #fff;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.navbar .brand {
+  font-weight: 700;
+  font-size: 18px;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+}
+.navbar .nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.navbar .nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.navbar .nav-links a:hover,
+.navbar .nav-links a.active {
+  background: #334155;
+  color: #fff;
+}
+.navbar .nav-user {
+  font-size: 13px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.navbar .nav-user a {
+  color: #fca5a5;
+  text-decoration: none;
+  font-weight: 500;
+}
+.navbar .nav-user a:hover { text-decoration: underline; }
+
+/* Contenedor y tarjetas */
+.container {
+  max-width: 1000px;
+  margin: 28px auto;
+  padding: 0 18px;
+}
+.container-sm {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 0 18px;
+}
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  margin-bottom: 20px;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.page-header h2, .card h2, .card h3 {
+  margin: 0;
+  color: #0f172a;
+}
+.card h3 { margin-bottom: 14px; font-size: 17px; }
+
+/* Formularios */
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 5px;
+}
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+  color: #1e293b;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Botones */
+.btn, button {
+  display: inline-block;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  background: #2563eb;
+  color: #fff;
+}
+.btn:hover, button:hover { background: #1d4ed8; }
+.btn:disabled, button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+.btn-secondary { background: #e2e8f0; color: #1e293b; }
+.btn-secondary:hover { background: #cbd5e1; }
+.btn-success { background: #16a34a; color: #fff; }
+.btn-success:hover { background: #15803d; }
+.btn-danger { background: #dc2626; color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Tablas */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+tbody tr:hover { background: #f8fafc; }
+td.actions { white-space: nowrap; }
+td.actions form { display: inline; }
+td.actions select { width: auto; padding: 5px 8px; font-size: 13px; }
+
+/* Alertas */
+.alert {
+  padding: 11px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+/* Etiquetas de estado */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.badge-pendiente { background: #fef3c7; color: #92400e; }
+.badge-confirmada { background: #dbeafe; color: #1e40af; }
+.badge-completada { background: #dcfce7; color: #166534; }
+.badge-cancelada { background: #fee2e2; color: #991b1b; }
+
+/* Precio destacado */
+.price-highlight {
+  font-size: 24px;
+  font-weight: 700;
+  color: #16a34a;
+}
+.muted { color: #64748b; font-size: 13px; }
+.text-center { text-align: center; }
+.mt-12 { margin-top: 12px; }

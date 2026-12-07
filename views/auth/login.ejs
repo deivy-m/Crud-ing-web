@@ -1,16 +1,30 @@
 <!DOCTYPE html>
-<html>
-<head><title>Login</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Iniciar Sesión</h2>
-  <% if (error) { %><p style="color:red;"><%= error %></p><% } %>
-  <form action="/auth/login" method="POST">
-    <label>Email:</label>
-    <input type="email" name="email" required><br><br>
-    <label>Contraseña:</label>
-    <input type="password" name="password" required><br><br>
-    <button type="submit">Ingresar</button>
-  </form>
-  <p>¿No tienes cuenta? <a href="/auth/register">Regístrate aquí</a></p>
+  <div class="container-sm">
+    <div class="card">
+      <h2 class="text-center">BarberManager</h2>
+      <p class="muted text-center">Inicia sesión para continuar</p>
+      <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+      <form action="/auth/login" method="POST">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" name="password" required>
+        </div>
+        <button type="submit" style="width:100%;">Ingresar</button>
+      </form>
+      <p class="muted text-center mt-12">¿No tienes cuenta? <a href="/auth/register">Regístrate aquí</a></p>
+    </div>
+  </div>
 </body>
 </html>

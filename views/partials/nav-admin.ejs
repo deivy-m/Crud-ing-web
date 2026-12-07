@@ -1,0 +1,15 @@
+<nav class="navbar">
+  <a href="/services" class="brand">BarberManager</a>
+  <div class="nav-links">
+    <a href="/services" class="<%= active === 'services' ? 'active' : '' %>">Servicios</a>
+    <a href="/barbers" class="<%= active === 'barbers' ? 'active' : '' %>">Barberos</a>
+    <a href="/seasons" class="<%= active === 'seasons' ? 'active' : '' %>">Temporadas</a>
+    <a href="/pricing-rules" class="<%= active === 'pricing-rules' ? 'active' : '' %>">Reglas</a>
+    <a href="/pricing" class="<%= active === 'pricing' ? 'active' : '' %>">Cotizador</a>
+    <a href="/appointments" class="<%= active === 'appointments' ? 'active' : '' %>">Citas</a>
+  </div>
+  <div class="nav-user">
+    <span><%= typeof user !== 'undefined' && user ? user : 'Admin' %></span>
+    <a href="/auth/logout">Salir</a>
+  </div>
+</nav>

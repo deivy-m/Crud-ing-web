@@ -1,45 +1,53 @@
 <!DOCTYPE html>
-<html>
-<head><title>Mis Citas</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Citas - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Mis Citas</h2>
-  <p>Bienvenido, <strong><%= user %></strong> |
-    <a href="/cliente">Inicio</a> |
-    <a href="/cliente/reservar">Reservar</a> |
-    <a href="/cliente/mis-citas">Mis Citas</a> |
-    <a href="/auth/logout">Cerrar Sesión</a>
-  </p>
-  <hr>
+  <%- include('../partials/nav-client', { active: 'mis-citas', user }) %>
+  <div class="container">
+    <div class="card">
+      <div class="page-header">
+        <h2>Mis Citas</h2>
+        <a href="/cliente/reservar" class="btn btn-sm">Nueva Cita</a>
+      </div>
 
-  <% if (exito) { %><p style="color:green;"><%= exito %></p><% } %>
+      <% if (exito) { %><div class="alert alert-success"><%= exito %></div><% } %>
 
-  <% if (citas.length === 0) { %>
-    <p>Aún no tienes citas. <a href="/cliente/reservar">Reserva la primera</a>.</p>
-  <% } else { %>
-  <table border="1" cellpadding="8">
-    <thead>
-      <tr><th>Fecha</th><th>Hora</th><th>Servicio</th><th>Barbero</th><th>Precio Final</th><th>Estado</th><th>Acciones</th></tr>
-    </thead>
-    <tbody>
-      <% citas.forEach(c => { %>
-        <tr>
-          <td><%= c.fecha %></td>
-          <td><%= c.hora %></td>
-          <td><%= c.servicio ? c.servicio.nombre : '(eliminado)' %></td>
-          <td><%= c.barbero ? c.barbero.nombre : '(eliminado)' %></td>
-          <td>$<%= c.precioFinal.toFixed(2) %></td>
-          <td><%= c.estado %></td>
-          <td>
-            <% if (c.estado === 'pendiente' || c.estado === 'confirmada') { %>
-              <form action="/cliente/citas/<%= c._id %>/cancelar" method="POST" style="display:inline;">
-                <button type="submit">Cancelar</button>
-              </form>
-            <% } %>
-          </td>
-        </tr>
-      <% }) %>
-    </tbody>
-  </table>
-  <% } %>
+      <% if (citas.length === 0) { %>
+        <p class="muted">Aún no tienes citas. <a href="/cliente/reservar">Reserva la primera</a>.</p>
+      <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Hora</th><th>Servicio</th><th>Barbero</th><th>Precio Final</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <% citas.forEach(c => { %>
+              <tr>
+                <td><%= c.fecha %></td>
+                <td><%= c.hora %></td>
+                <td><%= c.servicio ? c.servicio.nombre : '(eliminado)' %></td>
+                <td><%= c.barbero ? c.barbero.nombre : '(eliminado)' %></td>
+                <td>$<%= c.precioFinal.toFixed(2) %></td>
+                <td><span class="badge badge-<%= c.estado %>"><%= c.estado %></span></td>
+                <td class="actions">
+                  <% if (c.estado === 'pendiente' || c.estado === 'confirmada') { %>
+                    <form action="/cliente/citas/<%= c._id %>/cancelar" method="POST">
+                      <button type="submit" class="btn-danger btn-sm">Cancelar</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
 </body>
 </html>

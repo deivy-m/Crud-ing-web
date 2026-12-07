@@ -1,45 +1,56 @@
 <!DOCTYPE html>
-<html>
-<head><title>Citas</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citas - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Gestión de Citas</h2>
-  <p>Bienvenido, <strong><%= user %></strong> | 
-    <a href="/services">Servicios</a> | 
-    <a href="/barbers">Barberos</a> | 
-    <a href="/seasons">Temporadas</a> | 
-    <a href="/pricing-rules">Reglas de Precio</a> | 
-    <a href="/pricing">Cotizador</a> | 
-    <a href="/appointments">Citas</a> | 
-    <a href="/auth/logout">Cerrar Sesión</a>
-  </p>
-  <hr>
-  <table border="1" cellpadding="8">
-    <thead>
-      <tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Precio Final</th><th>Estado</th><th>Cambiar estado</th></tr>
-    </thead>
-    <tbody>
-      <% citas.forEach(c => { %>
-        <tr>
-          <td><%= c.fecha %></td>
-          <td><%= c.hora %></td>
-          <td><%= c.cliente ? c.cliente.nombre : '(eliminado)' %></td>
-          <td><%= c.servicio ? c.servicio.nombre : '(eliminado)' %></td>
-          <td><%= c.barbero ? c.barbero.nombre : '(eliminado)' %></td>
-          <td>$<%= c.precioFinal.toFixed(2) %></td>
-          <td><%= c.estado %></td>
-          <td>
-            <form action="/appointments/status/<%= c._id %>" method="POST" style="display:inline;">
-              <select name="estado">
-                <% ['pendiente','confirmada','completada','cancelada'].forEach(e => { %>
-                  <option value="<%= e %>" <%= c.estado === e ? 'selected' : '' %>><%= e %></option>
-                <% }) %>
-              </select>
-              <button type="submit">Guardar</button>
-            </form>
-          </td>
-        </tr>
-      <% }) %>
-    </tbody>
-  </table>
+  <%- include('../partials/nav-admin', { active: 'appointments', user }) %>
+  <div class="container">
+    <div class="card">
+      <div class="page-header"><h2>Gestión de Citas</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Cliente</th>
+              <th>Servicio</th>
+              <th>Barbero</th>
+              <th>Precio Final</th>
+              <th>Estado</th>
+              <th>Cambiar estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% citas.forEach(c => { %>
+              <tr>
+                <td><%= c.fecha %></td>
+                <td><%= c.hora %></td>
+                <td><%= c.cliente ? c.cliente.nombre : '(eliminado)' %></td>
+                <td><%= c.servicio ? c.servicio.nombre : '(eliminado)' %></td>
+                <td><%= c.barbero ? c.barbero.nombre : '(eliminado)' %></td>
+                <td>$<%= c.precioFinal.toFixed(2) %></td>
+                <td><span class="badge badge-<%= c.estado %>"><%= c.estado %></span></td>
+                <td class="actions">
+                  <form action="/appointments/status/<%= c._id %>" method="POST">
+                    <select name="estado">
+                      <% ['pendiente','confirmada','completada','cancelada'].forEach(e => { %>
+                        <option value="<%= e %>" <%= c.estado === e ? 'selected' : '' %>><%= e %></option>
+                      <% }) %>
+                    </select>
+                    <button type="submit" class="btn-sm">Guardar</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

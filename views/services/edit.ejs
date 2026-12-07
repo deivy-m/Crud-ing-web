@@ -1,14 +1,35 @@
 <!DOCTYPE html>
-<html>
-<head><title>Editar Servicio</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Servicio - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Editar Servicio</h2>
-  <form action="/services/update/<%= service._id %>" method="POST">
-    <label>Nombre:</label> <input type="text" name="nombre" value="<%= service.nombre %>" required><br><br>
-    <label>Precio:</label> <input type="number" name="precio" value="<%= service.precio %>" required><br><br>
-    <label>Duración (minutos):</label> <input type="number" name="duracion" value="<%= service.duracion %>" required><br><br>
-    <button type="submit">Actualizar</button>
-  </form>
-  <a href="/services">Volver</a>
+  <%- include('../partials/nav-admin', { active: 'services' }) %>
+  <div class="container-sm">
+    <div class="card">
+      <div class="page-header"><h2>Editar Servicio</h2></div>
+      <form action="/services/update/<%= service._id %>" method="POST">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" name="nombre" value="<%= service.nombre %>" required>
+        </div>
+        <div class="form-group">
+          <label>Precio ($)</label>
+          <input type="number" name="precio" step="0.01" value="<%= service.precio %>" required>
+        </div>
+        <div class="form-group">
+          <label>Duración (minutos)</label>
+          <input type="number" name="duracion" value="<%= service.duracion %>" required>
+        </div>
+        <div class="btn-group">
+          <button type="submit">Actualizar</button>
+          <a href="/services" class="btn btn-secondary">Volver</a>
+        </div>
+      </form>
+    </div>
+  </div>
 </body>
 </html>

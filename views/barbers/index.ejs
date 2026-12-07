@@ -1,47 +1,51 @@
 <!DOCTYPE html>
-<html>
-<head><title>Barberos</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barberos - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Gestión de Barberos</h2>
-  <p>Bienvenido, <strong><%= user %></strong> | 
-    <a href="/services">Servicios</a> | 
-    <a href="/barbers">Barberos</a> | 
-    <a href="/seasons">Temporadas</a> | 
-    <a href="/pricing-rules">Reglas de Precio</a> | 
-    <a href="/pricing">Cotizador</a> | <a href="/appointments">Citas</a> | 
-    <a href="/auth/logout">Cerrar Sesión</a>
-  </p>
-  <hr>
-  <a href="/barbers/new">Registrar Nuevo Barbero</a>
-  <br><br>
-  <table border="1" cellpadding="8">
-    <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Cédula</th>
-        <th>Email</th>
-        <th>Teléfono</th>
-        <th>Categoría</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% barbers.forEach(b => { %>
-        <tr>
-          <td><%= b.nombre %></td>
-          <td><%= b.cedula %></td>
-          <td><%= b.email %></td>
-          <td><%= b.telefono %></td>
-          <td><%= b.categoria %></td>
-          <td>
-            <a href="/barbers/edit/<%= b._id %>">Editar</a>
-            <form action="/barbers/delete/<%= b._id %>" method="POST" style="display:inline;">
-              <button type="submit">Eliminar</button>
-            </form>
-          </td>
-        </tr>
-      <% }) %>
-    </tbody>
-  </table>
+  <%- include('../partials/nav-admin', { active: 'barbers', user }) %>
+  <div class="container">
+    <div class="card">
+      <div class="page-header">
+        <h2>Gestión de Barberos</h2>
+        <a href="/barbers/new" class="btn btn-sm">Registrar Nuevo Barbero</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Cédula</th>
+              <th>Email</th>
+              <th>Teléfono</th>
+              <th>Categoría</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% barbers.forEach(b => { %>
+              <tr>
+                <td><%= b.nombre %></td>
+                <td><%= b.cedula %></td>
+                <td><%= b.email %></td>
+                <td><%= b.telefono %></td>
+                <td><%= b.categoria %></td>
+                <td class="actions">
+                  <a href="/barbers/edit/<%= b._id %>" class="btn btn-secondary btn-sm">Editar</a>
+                  <form action="/barbers/delete/<%= b._id %>" method="POST">
+                    <button type="submit" class="btn-danger btn-sm">Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

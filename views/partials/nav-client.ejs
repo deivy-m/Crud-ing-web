@@ -1,0 +1,12 @@
+<nav class="navbar">
+  <a href="/cliente" class="brand">BarberManager</a>
+  <div class="nav-links">
+    <a href="/cliente" class="<%= active === 'inicio' ? 'active' : '' %>">Inicio</a>
+    <a href="/cliente/reservar" class="<%= active === 'reservar' ? 'active' : '' %>">Reservar</a>
+    <a href="/cliente/mis-citas" class="<%= active === 'mis-citas' ? 'active' : '' %>">Mis Citas</a>
+  </div>
+  <div class="nav-user">
+    <span><%= typeof user !== 'undefined' && user ? user : 'Cliente' %></span>
+    <a href="/auth/logout">Salir</a>
+  </div>
+</nav>

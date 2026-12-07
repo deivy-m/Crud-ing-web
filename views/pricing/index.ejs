@@ -1,98 +1,101 @@
 <!DOCTYPE html>
-<html>
-<head><title>Cotizador</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador - BarberManager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
 <body>
-  <h2>Cotizador de Precios Dinámicos (Core)</h2>
-  <p>Bienvenido, <strong><%= user || 'Usuario' %></strong> | 
-    <a href="/services">Servicios</a> | 
-    <a href="/barbers">Barberos</a> | 
-    <a href="/seasons">Temporadas</a> | 
-    <a href="/pricing-rules">Reglas de Precio</a> | 
-    <a href="/pricing">Cotizador</a> | <a href="/appointments">Citas</a> | 
-    <a href="/auth/logout">Cerrar Sesión</a>
-  </p>
-  <hr>
+  <%- include('../partials/nav-admin', { active: 'pricing', user }) %>
+  <div class="container">
+    <div class="card">
+      <div class="page-header"><h2>Cotizador de Precios Dinámicos (Core)</h2></div>
+      <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
 
-  <% if (error) { %><p style="color:red;"><%= error %></p><% } %>
+      <form action="/pricing/calculate" method="POST">
+        <div class="form-group">
+          <label>Servicio</label>
+          <select name="servicioId" required>
+            <option value="">-- Seleccionar --</option>
+            <% services.forEach(s => { %>
+              <option value="<%= s._id %>"><%= s.nombre %> ($<%= s.precio %>)</option>
+            <% }) %>
+          </select>
+        </div>
 
-  <h3>Calcular Precio de Servicio</h3>
-  <form action="/pricing/calculate" method="POST">
-    <label>Servicio:</label>
-    <select name="servicioId" required>
-      <option value="">-- Seleccionar --</option>
-      <% services.forEach(s => { %>
-        <option value="<%= s._id %>"><%= s.nombre %> ($<%= s.precio %>)</option>
-      <% }) %>
-    </select><br><br>
+        <div class="form-group">
+          <label>Barbero</label>
+          <select name="barberId" required>
+            <option value="">-- Seleccionar --</option>
+            <% barbers.forEach(b => { %>
+              <option value="<%= b._id %>"><%= b.nombre %> (<%= b.categoria %>)</option>
+            <% }) %>
+          </select>
+        </div>
 
-    <label>Barbero:</label>
-    <select name="barberId" required>
-      <option value="">-- Seleccionar --</option>
-      <% barbers.forEach(b => { %>
-        <option value="<%= b._id %>"><%= b.nombre %> (<%= b.categoria %>)</option>
-      <% }) %>
-    </select><br><br>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" name="fecha" required>
+        </div>
 
-    <label>Fecha:</label> <input type="date" name="fecha" required><br><br>
+        <div class="form-group">
+          <label>Hora (Atención de 10:00 AM a 8:00 PM)</label>
+          <select name="hora" required>
+            <option value="">-- Seleccionar horario --</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="10:30">10:30 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="11:30">11:30 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="12:30">12:30 PM</option>
+            <option value="13:00">01:00 PM</option>
+            <option value="13:30">01:30 PM</option>
+            <option value="14:00">02:00 PM</option>
+            <option value="14:30">02:30 PM</option>
+            <option value="15:00">03:00 PM</option>
+            <option value="15:30">03:30 PM</option>
+            <option value="16:00">04:00 PM</option>
+            <option value="16:30">04:30 PM</option>
+            <option value="17:00">05:00 PM</option>
+            <option value="17:30">05:30 PM</option>
+            <option value="18:00">06:00 PM</option>
+            <option value="18:30">06:30 PM</option>
+            <option value="19:00">07:00 PM</option>
+            <option value="19:30">07:30 PM</option>
+            <option value="20:00">08:00 PM</option>
+          </select>
+        </div>
 
-    <label>Hora (Atención de 10:00 AM a 8:00 PM):</label>
-    <select name="hora" required>
-      <option value="">-- Seleccionar horario --</option>
-      <option value="10:00">10:00 AM</option>
-      <option value="10:30">10:30 AM</option>
-      <option value="11:00">11:00 AM</option>
-      <option value="11:30">11:30 AM</option>
-      <option value="12:00">12:00 PM</option>
-      <option value="12:30">12:30 PM</option>
-      <option value="13:00">01:00 PM</option>
-      <option value="13:30">01:30 PM</option>
-      <option value="14:00">02:00 PM</option>
-      <option value="14:30">02:30 PM</option>
-      <option value="15:00">03:00 PM</option>
-      <option value="15:30">03:30 PM</option>
-      <option value="16:00">04:00 PM</option>
-      <option value="16:30">04:30 PM</option>
-      <option value="17:00">05:00 PM</option>
-      <option value="17:30">05:30 PM</option>
-      <option value="18:00">06:00 PM</option>
-      <option value="18:30">06:30 PM</option>
-      <option value="19:00">07:00 PM</option>
-      <option value="19:30">07:30 PM</option>
-      <option value="20:00">08:00 PM</option>
-    </select><br><br>
+        <button type="submit">Calcular Precio</button>
+      </form>
+    </div>
 
-    <button type="submit">Calcular Precio</button>
-  </form>
+    <% if (resultado) { %>
+      <div class="card">
+        <h3>Resultado del Cálculo</h3>
+        <p><strong>Servicio:</strong> <%= resultado.servicio %> &nbsp;|&nbsp; <strong>Barbero:</strong> <%= resultado.barbero %></p>
+        <p><strong>Fecha y Hora:</strong> <%= resultado.fecha %> a las <%= resultado.hora %></p>
+        <p><strong>Precio Base:</strong> $<%= resultado.precioBase %> &nbsp;|&nbsp; <strong>Precio Final Dinámico:</strong> <span class="price-highlight">$<%= resultado.precioFinal %></span></p>
 
-  <% if (resultado) { %>
-    <hr>
-    <h3>Resultado del Cálculo</h3>
-    <p><strong>Servicio:</strong> <%= resultado.servicio %></p>
-    <p><strong>Barbero:</strong> <%= resultado.barbero %></p>
-    <p><strong>Fecha y Hora:</strong> <%= resultado.fecha %> a las <%= resultado.hora %></p>
-    <p><strong>Precio Base:</strong> $<%= resultado.precioBase %></p>
-    <p><strong>Precio Final Dinámico:</strong> <span style="font-size:20px; color:green; font-weight:bold;">$<%= resultado.precioFinal %></span></p>
-
-    <h4>Reglas y Factores Aplicados:</h4>
-    <table border="1" cellpadding="6">
-      <thead>
-        <tr>
-          <th>Regla</th>
-          <th>Detalle</th>
-          <th>Ajuste</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% resultado.factoresAplicados.forEach(f => { %>
-          <tr>
-            <td><%= f.nombre %></td>
-            <td><%= f.descripcion %></td>
-            <td><%= f.porcentaje %></td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  <% } %>
-
+        <div class="table-wrap mt-12">
+          <table>
+            <thead>
+              <tr><th>Regla</th><th>Detalle</th><th>Ajuste</th></tr>
+            </thead>
+            <tbody>
+              <% resultado.factoresAplicados.forEach(f => { %>
+                <tr>
+                  <td><%= f.nombre %></td>
+                  <td><%= f.descripcion %></td>
+                  <td><%= f.porcentaje %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
 </body>
 </html>
