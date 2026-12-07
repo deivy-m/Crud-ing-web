@@ -9,10 +9,19 @@ const aMinutos = (hora) => {
   return h * 60 + m;
 };
 
-const hoyISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Fecha y hora actuales en Ecuador (el servidor de Render corre en UTC)
+const ahoraEC = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { fecha: `${p.year}-${p.month}-${p.day}`, minutos: Number(p.hour) * 60 + Number(p.minute) };
 };
+const hoyISO = () => ahoraEC().fecha;
+
+// Cita activa del cliente: debe completarse o cancelarse antes de reservar otra
+const citaActivaCliente = (clienteId) =>
+  Appointment.findOne({ cliente: clienteId, estado: { $in: ['pendiente', 'confirmada'] } });
 
 // Citas activas de un barbero en una fecha
 const citasActivas = (barberId, fecha) =>
@@ -35,8 +44,16 @@ async function datosFormulario(req, valores, extra) {
     }
   }
 
+  // Si la fecha elegida es hoy, las horas que ya pasaron quedan deshabilitadas
+  const ahora = ahoraEC();
+  if (valores.fecha === ahora.fecha) {
+    horas.forEach(h => { if (aMinutos(h) <= ahora.minutos && !ocupadas.includes(h)) ocupadas.push(h); });
+  }
+
+  const citaActiva = await citaActivaCliente(req.session.userId);
+
   return {
-    services, barbers, horas, ocupadas, valores,
+    services, barbers, horas, ocupadas, valores, citaActiva,
     hoy: hoyISO(),
     resultado: null, error: null, exito: null,
     user: req.session.userName,
@@ -96,6 +113,13 @@ exports.postReservar = async (req, res) => {
     const errorFecha = validarFechaHora(valores.fecha, valores.hora);
     if (errorFecha) return falla(errorFecha);
     if (valores.fecha < hoyISO()) return falla('No se pueden reservar citas en fechas pasadas.');
+    const ahora = ahoraEC();
+    if (valores.fecha === ahora.fecha && aMinutos(valores.hora) <= ahora.minutos) {
+      return falla('Esa hora ya pasó. Elija una hora posterior a la actual.');
+    }
+    if (await citaActivaCliente(req.session.userId)) {
+      return falla('Ya tienes una cita activa. Podrás reservar otra cuando se complete o la canceles.');
+    }
 
     const service = await Service.findById(valores.servicioId);
     const barber = await Barber.findById(valores.barberId);

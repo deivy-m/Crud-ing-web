@@ -11,6 +11,7 @@
   </p>
   <hr>
 
+  <% if (citaActiva) { %><p style="color:darkorange;">Ya tienes una cita activa (<%= citaActiva.fecha %> a las <%= citaActiva.hora %>). Podrás reservar otra cuando se complete o la canceles. <a href="/cliente/mis-citas">Ver mis citas</a></p><% } %>
   <% if (error) { %><p style="color:red;"><%= error %></p><% } %>
 
   <form action="/cliente/reservar" method="GET">
@@ -43,7 +44,7 @@
     </select><br><br>
 
     <button type="submit">Ver disponibilidad y precio</button>
-    <button type="submit" formaction="/cliente/reservar" formmethod="POST">Confirmar Reserva</button>
+    <button type="submit" formaction="/cliente/reservar" formmethod="POST" <%= citaActiva ? 'disabled' : '' %>>Confirmar Reserva</button>
   </form>
 
   <% if (resultado) { %>
