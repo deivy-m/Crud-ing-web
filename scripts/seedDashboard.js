@@ -1,5 +1,10 @@
+// ============================================================================
+// scripts/seedDashboard.js — Semilla idempotente de datos de prueba
 // Uso: node scripts/seedDashboard.js
-// Inserta clientes y citas de ejemplo (idempotente) para visualizar estadísticas en el Dashboard.
+// Inserta clientes demo y citas en distintos estados usando el motor real de
+// precios dinámicos (utils/pricing.js) para poblar el Dashboard de estadísticas.
+// ============================================================================
+
 require('dotenv').config();
 const mongoose = require('mongoose');
 const User = require('../models/User');
@@ -9,11 +14,13 @@ const Season = require('../models/Season');
 const Appointment = require('../models/Appointment');
 const { calcularPrecio } = require('../utils/pricing');
 
+// Convierte "HH:MM" a minutos totales desde medianoche
 const aMin = h => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + mm; };
 
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
+  // 1. Crea clientes de demostración solo si no existen previamente
   const clientesDemo = [
     { nombre: 'Andrés Morales', email: 'andres.demo@barber.ec', password: 'demo123' },
     { nombre: 'Luis Paredes', email: 'luis.demo@barber.ec', password: 'demo123' },
@@ -28,12 +35,14 @@ const aMin = h => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + 
     users.push(u);
   }
 
+  // 2. Obtiene los barberos, servicios y temporadas reales registrados en MongoDB
   const barbers = await Barber.find({ activo: true }).sort({ nombre: 1 });
   const services = await Service.find().sort({ nombre: 1 });
   const seasons = await Season.find({ activo: true });
 
+  // 3. Plan de citas demo distribuidas entre completadas, próximas (agenda) y cancelada
   const plan = [
-    // Citas completadas recientes (ganancias, desempeño y comisiones)
+    // Citas completadas recientes (alimentan ganancias, desempeño y comisiones)
     { u: 0, b: 0, s: 0, fecha: '2026-12-01', hora: '17:00', estado: 'completada' },
     { u: 1, b: 0, s: 1, fecha: '2026-12-02', hora: '18:00', estado: 'completada' },
     { u: 2, b: 0, s: 0, fecha: '2026-12-04', hora: '16:30', estado: 'completada' },
@@ -45,15 +54,16 @@ const aMin = h => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + 
     { u: 3, b: 1, s: 2, fecha: '2026-12-01', hora: '10:30', estado: 'completada' },
     { u: 4, b: 1, s: 1, fecha: '2026-12-04', hora: '17:30', estado: 'completada' },
     { u: 0, b: 1, s: 3, fecha: '2026-12-06', hora: '16:00', estado: 'completada' },
-    // Próximas citas en agenda
+    // Próximas citas en agenda (alimentan Agenda Próxima e Ingresos en Agenda)
     { u: 0, b: 0, s: 0, fecha: '2026-12-08', hora: '16:30', estado: 'confirmada' },
     { u: 1, b: 3, s: 1, fecha: '2026-12-08', hora: '17:30', estado: 'confirmada' },
     { u: 2, b: 2, s: 2, fecha: '2026-12-09', hora: '11:00', estado: 'pendiente' },
     { u: 3, b: 1, s: 1, fecha: '2026-12-09', hora: '18:00', estado: 'pendiente' },
-    // Cancelada
+    // Cita cancelada de ejemplo
     { u: 4, b: 2, s: 3, fecha: '2026-12-03', hora: '13:00', estado: 'cancelada' }
   ];
 
+  // 4. Inserta cada cita evitando duplicados y aplicando el cálculo real de precio
   let creadas = 0;
   for (const p of plan) {
     const cliente = users[p.u];

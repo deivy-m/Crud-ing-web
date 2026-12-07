@@ -1,15 +1,21 @@
+// ============================================================================
+// routes/seasonRoutes.js — Rutas CRUD de Temporadas Especiales (solo admin)
+// Montado en app.js bajo /seasons con middleware soloAdmin
+// ============================================================================
+
 const express = require('express');
 const router = express.Router();
 const seasonController = require('../controllers/seasonController');
 const authMiddleware = require('../middleware/authMiddleware');
 
+// Exige sesión iniciada
 router.use(authMiddleware);
 
-router.get('/', seasonController.listSeasons);
-router.get('/new', seasonController.getCreateForm);
-router.post('/', seasonController.createSeason);
-router.get('/edit/:id', seasonController.getEditForm);
-router.post('/update/:id', seasonController.updateSeason);
-router.post('/delete/:id', seasonController.deleteSeason);
+router.get('/', seasonController.listSeasons);          // Listar temporadas
+router.get('/new', seasonController.getCreateForm);     // Formulario de creación
+router.post('/', seasonController.createSeason);        // Crear temporada validando fechas y solapamiento
+router.get('/edit/:id', seasonController.getEditForm);  // Formulario de edición
+router.post('/update/:id', seasonController.updateSeason); // Actualizar temporada
+router.post('/delete/:id', seasonController.deleteSeason); // Eliminar temporada
 
 module.exports = router;

@@ -1,13 +1,21 @@
+// ============================================================================
+// controllers/dashboardController.js — Panel de Estadísticas del Administrador
+// Consolida métricas financieras (ganancias, comisiones, neto, ticket promedio),
+// desempeño por barbero, agenda próxima y ranking de servicios más solicitados.
+// ============================================================================
+
 const Appointment = require('../models/Appointment');
 const Barber = require('../models/Barber');
 const Service = require('../models/Service');
 const User = require('../models/User');
 
-// Porcentaje de comisión según categoría del barbero
+// Porcentaje de comisión que recibe cada barbero sobre sus citas completadas
 const TASA_COMISION = { Junior: 0.40, Senior: 0.50, Master: 0.60 };
 
+// GET /dashboard — Calcula todos los indicadores del negocio y renderiza el panel
 exports.showDashboard = async (req, res) => {
   try {
+    // Ejecuta las 4 consultas a MongoDB en paralelo para minimizar tiempos de carga
     const [citas, barberos, servicios, totalClientes] = await Promise.all([
       Appointment.find().populate('cliente').populate('barbero').populate('servicio'),
       Barber.find({ activo: true }).sort({ nombre: 1 }),
@@ -15,10 +23,10 @@ exports.showDashboard = async (req, res) => {
       User.countDocuments({ rol: 'cliente' })
     ]);
 
-    // Conteo por estado y métricas globales
+    // 1. Conteo global de citas por estado y cálculo de ganancias / ingresos proyectados
     const porEstado = { pendiente: 0, confirmada: 0, completada: 0, cancelada: 0 };
-    let gananciasTotales = 0;
-    let ingresosProyectados = 0;
+    let gananciasTotales = 0;    // Solo dinero efectivamente cobrado (citas 'completada')
+    let ingresosProyectados = 0; // Dinero esperado en agenda ('pendiente' y 'confirmada')
 
     citas.forEach(c => {
       if (porEstado[c.estado] !== undefined) porEstado[c.estado]++;
@@ -28,7 +36,7 @@ exports.showDashboard = async (req, res) => {
       }
     });
 
-    // Desempeño y comisión por barbero disponible
+    // 2. Desempeño individual y cálculo de comisiones por cada barbero activo
     let comisionesTotales = 0;
     const desempenoBarberos = barberos.map(b => {
       const tasa = TASA_COMISION[b.categoria] || 0.40;
@@ -49,17 +57,18 @@ exports.showDashboard = async (req, res) => {
         comision,
         netoLocal: generado - comision
       };
-    }).sort((a, b) => b.generado - a.generado);
+    }).sort((a, b) => b.generado - a.generado); // Ordena del barbero que más generó al que menos
 
+    // 3. Ganancia neta para el local y ticket promedio por cita completada
     const gananciaNeta = gananciasTotales - comisionesTotales;
     const ticketPromedio = porEstado.completada > 0 ? gananciasTotales / porEstado.completada : 0;
 
-    // Agenda activa (próximas citas pendientes o confirmadas)
+    // 4. Agenda próxima: citas activas ordenadas cronológicamente (fecha + hora ascendente)
     const agenda = citas
       .filter(c => c.estado === 'pendiente' || c.estado === 'confirmada')
       .sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
 
-    // Servicios más solicitados (excluyendo canceladas)
+    // 5. Ranking de servicios más solicitados (excluye citas canceladas)
     const resumenServicios = servicios.map(s => {
       const delServicio = citas.filter(
         c => c.servicio && String(c.servicio._id) === String(s._id) && c.estado !== 'cancelada'
