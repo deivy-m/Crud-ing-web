@@ -1,90 +1,121 @@
-# BarberManager — Administración MVC y Motor de Precios Dinámicos (Core)
+# BarberManager — Gestión MVC, Reservas, Dashboard y Motor de Precios Dinámicos (Core)
 
-Aplicación web desarrollada bajo la arquitectura **MVC (Modelo-Vista-Controlador)** con **Node.js, Express, EJS y MongoDB Atlas**. 
+Aplicación web desarrollada bajo la arquitectura **MVC (Modelo-Vista-Controlador)** con **Node.js, Express 5, EJS y MongoDB Atlas**.
 
-Este proyecto implementa el módulo de **Administración** que alimenta el **Core del sistema: Motor de Precios Dinámicos (Dynamic Pricing Engine)** para barberías, cumpliendo con validaciones estrictas de datos sensibles en el servidor y gestión de referencias foráneas mediante selectores dinámicos.
+El sistema integra un **Módulo de Administración** (con **Dashboard de Estadísticas**, gestión de citas y CRUDs), un **Módulo de Clientes** para reservas en línea, y un **Core: Motor de Precios Dinámicos (Dynamic Pricing Engine)** con validaciones estrictas en backend y referencias foráneas mediante selectores dinámicos.
 
 ---
 
 ## Video Explicativo
 
-- **Enlace del Video:** `[(https://youtu.be/qkOvlmiQH5E)]`
+- **Enlace del Video:** [https://youtu.be/qkOvlmiQH5E](https://youtu.be/qkOvlmiQH5E)
+
 ---
 
-## ¿Cómo la Administración Alimenta al Core?
+## ¿Cómo Funciona el Sistema?
 
-El **Core** del sistema es un **Motor de Precios Dinámicos** que calcula en tiempo real la tarifa de un servicio según:
-1. **Precio Base del Servicio:** Definido en el módulo administrativo de **Servicios** (`/services`).
-2. **Nivel del Barbero:** Definido en el módulo de **Barberos** (`/barbers`). Un barbero *Junior* cobra tarifa base, un *Senior* tiene recargo del +15% y un *Master Barber* tiene recargo del +30%.
-3. **Franja Horaria y Día:** Reglas de horario valle (-15% Lun-Mié mañanas) u horario pico (+20% Vie-Sáb tardes).
-4. **Temporada Festiva:** Definida en el módulo de **Temporadas** (`/seasons`), con factores de ajuste (+10% Navidad, etc.).
-5. **Reglas de Tarificación:** Centralizadas en **Reglas de Precio** (`/pricing-rules`), donde se configuran los multiplicadores.
+### 1. Core: Motor de Precios Dinámicos (`utils/pricing.js`)
+Tanto el cotizador del administrador (`/pricing`) como las reservas del cliente (`/cliente/reservar`) utilizan la misma función `calcularPrecio()`, que calcula la tarifa final en tiempo real según:
+1. **Precio Base del Servicio:** Definido en **Servicios** (`/services`).
+2. **Nivel del Barbero:** Definido en **Barberos** (`/barbers`): *Junior* (`0%`), *Senior* (`+15%`) y *Master* (`+30%`).
+3. **Franja Horaria y Día (atención de 10:00 AM a 8:00 PM en bloques de 30 min):**
+   - **Hora Pico (+20%):** Cualquier día de 4:00 PM a 8:00 PM, o fines de semana (Vie–Dom) desde las 2:00 PM.
+   - **Hora Valle (-15%):** Lunes a Miércoles de 10:00 AM a 12:30 PM.
+   - **Horario Regular (0%):** Resto de horarios.
+4. **Temporada Especial:** Definida en **Temporadas** (`/seasons`) con su factor de recargo o descuento.
 
 > **Fórmula del Core:**  
 > $$PrecioFinal = PrecioBase \times (1 + FactorBarbero) \times (1 + FactorHorario) \times (1 + FactorTemporada)$$
 
+### 2. Dashboard de Estadísticas para el Administrador (`/dashboard`)
+Al iniciar sesión con credenciales de administrador, el sistema redirige directamente al panel de estadísticas, donde se visualiza en tiempo real:
+- **KPIs Financieros y Operativos:** Ganancias totales (citas completadas), ganancia neta del local (descontando comisiones), ingresos proyectados en agenda (citas pendientes y confirmadas) y ticket promedio.
+- **Barberos Disponibles — Desempeño y Comisiones:** Rendimiento individual de cada barbero activo con su porcentaje de comisión según categoría (`Junior`: 40%, `Senior`: 50%, `Master`: 60%), citas completadas, citas en agenda, total generado, comisión a pagar y neto para el local.
+- **Agenda Próxima:** Listado cronológico de citas pendientes y confirmadas.
+- **Servicios Más Solicitados:** Ranking de demanda e ingresos por servicio, junto al resumen global de citas por estado.
+
+### 3. Módulo de Clientes (`/cliente`)
+- Catálogo de servicios y barberos activos (`/cliente`).
+- Reserva en línea (`/cliente/reservar`) con consulta de disponibilidad, vista previa del precio dinámico y validaciones en backend:
+  - Sin fechas pasadas ni horas ya transcurridas en el día actual (zona horaria `America/Guayaquil`).
+  - Prevención de choques de horario según la duración del servicio (`inicioMin`–`finMin`).
+  - Límite de una cita activa por cliente hasta que se complete o se cancele.
+  - Recálculo obligatorio del precio en el servidor.
+- Historial y cancelación de citas propias (`/cliente/mis-citas`).
+
 ---
 
-## 🚨 Requerimientos Clave Cumplidos
+## Requerimientos Clave Cumplidos
 
 ### 1. Validación en Back-End de Dato Sensible (Cédula Ecuatoriana)
-* **Archivo:** `controllers/barberController.js` (función `validarCedulaEcuatoriana`)
-* **Dato Sensible:** **Cédula de Identidad** del barbero.
-* **Justificación técnica:** No se confía en validaciones del lado del cliente (JavaScript en navegador). La petición `POST /barbers` es interceptada en el servidor y evaluada con el algoritmo oficial de **módulo 10 del Registro Civil del Ecuador**:
-  1. Verifica que tenga exactamente 10 dígitos numéricos.
-  2. Valida código de provincia válido (01 a 24, o 30).
-  3. Verifica que el tercer dígito sea menor a 6 (persona natural).
-  4. Aplica coeficientes `[2, 1, 2, 1, 2, 1, 2, 1, 2]`, suma productos (restando 9 si es $\ge 10$) y compara el residuo con el décimo dígito verificador.
-  5. Valida **unicidad** en MongoDB (`Barber.findOne({ cedula })`) antes de persistir.
-  6. Si la cédula es falsa, el Back-End rechaza la inserción y retorna el mensaje explicativo en la vista.
+- **Archivo:** `controllers/barberController.js` (función `validarCedulaEcuatoriana`)
+- **Validación:** Implementa en servidor el algoritmo oficial de **módulo 10 del Registro Civil del Ecuador** (10 dígitos, provincia `01–24` o `30`, tercer dígito `< 6`, coeficientes `[2,1,2,1,2,1,2,1,2]` y dígito verificador) + unicidad en MongoDB.
 
-### 2. Referencia Foránea mediante Dropdowns (No inputs de texto simple)
-* **Archivos:** `views/pricing-rules/create.ejs`, `controllers/pricingRuleController.js`
-* **Relación:** `PricingRule` $\rightarrow$ `Season` (Clave foránea `temporada` de tipo `ObjectId`).
-* **Implementación:** 
-  - Al ingresar una nueva regla de precio, el usuario **no digita manualmente el ID de la temporada**.
-  - El controlador consulta las temporadas activas en MongoDB (`Season.find({ activo: true })`) y las inyecta en la vista.
-  - La vista renderiza un `<select name="temporada">` con las opciones disponibles mostrando el nombre, fechas y factor de la temporada.
-  - Al consultar el listado, Mongoose realiza `.populate('temporada')` para mostrar la información legible en la tabla.
+### 2. Referencias Foráneas mediante Dropdowns y `.populate()`
+- **PricingRule → Season:** `views/pricing-rules/create.ejs` carga temporadas activas en un `<select>` y lista con `.populate('temporada')`.
+- **Appointment → User, Barber, Service:** `views/client/reservar.ejs` selecciona servicio y barbero desde dropdowns poblados desde MongoDB y resuelve las referencias con `.populate()`.
+
+### 3. Control de Acceso por Roles (`middleware/roleMiddleware.js`)
+- El registro público crea siempre usuarios con rol `cliente`.
+- `soloAdmin` protege todas las rutas administrativas (`/dashboard`, `/services`, `/barbers`, `/seasons`, `/pricing-rules`, `/pricing`, `/appointments`).
+- `soloCliente` protege el módulo `/cliente/*`.
 
 ---
 
-## 🏗️ Arquitectura del Proyecto (MVC)
+## Arquitectura del Proyecto (MVC)
 
 ```
 barber-manager/
 ├── config/
 │   └── db.js                        # Conexión a MongoDB Atlas con Mongoose
 ├── controllers/
-│   ├── authController.js            # Login, Registro y Logout de administradores
+│   ├── appointmentController.js     # Gestión de estados de citas (Admin)
+│   ├── authController.js            # Login, Registro (cliente) y Logout
 │   ├── barberController.js          # CRUD Barberos + Validación Back-End de Cédula
-│   ├── pricingController.js         # Lógica del Core de Precios Dinámicos
+│   ├── clientController.js          # Catálogo, reservas sin choques y mis citas
+│   ├── dashboardController.js       # Estadísticas, ganancias, comisiones y agenda
+│   ├── pricingController.js         # Cotizador del Core (Admin)
 │   ├── pricingRuleController.js     # CRUD Reglas de Precio con Dropdown foráneo
 │   ├── seasonController.js          # CRUD Temporadas con validación de fechas
 │   └── serviceController.js         # CRUD de Servicios de barbería
 ├── middleware/
-│   └── authMiddleware.js            # Protección de rutas privadas por sesión
+│   ├── authMiddleware.js            # Verificación de sesión activa
+│   └── roleMiddleware.js            # Control de acceso por rol (soloAdmin / soloCliente)
 ├── models/
-│   ├── Barber.js                    # Esquema: nombre, cédula (sensible), email, categoría
-│   ├── PricingRule.js               # Esquema: tipo, factor, ref foránea a Season
-│   ├── Season.js                    # Esquema: fechas inicio/fin, factorPrecio
-│   ├── Service.js                   # Esquema: nombre, precio base, duración
-│   └── User.js                      # Esquema: usuario administrador con bcrypt
+│   ├── Appointment.js               # Citas (ref User, Barber, Service + precio congelado)
+│   ├── Barber.js                    # Barberos (cédula sensible, categoría, activo)
+│   ├── PricingRule.js               # Reglas de precio (ref foránea a Season)
+│   ├── Season.js                    # Temporadas especiales (fechas y factorPrecio)
+│   ├── Service.js                   # Servicios (nombre, precio base, duración)
+│   └── User.js                      # Usuarios (admin / cliente) con bcrypt
+├── public/
+│   └── css/style.css                # Hoja de estilos limpia y uniforme
 ├── routes/
+│   ├── appointmentRoutes.js         # Rutas /appointments (Admin)
 │   ├── authRoutes.js                # Rutas públicas /auth
-│   ├── barberRoutes.js              # Rutas /barbers (Protegidas)
-│   ├── pricingRoutes.js             # Rutas /pricing (Core)
-│   ├── pricingRuleRoutes.js         # Rutas /pricing-rules (Protegidas)
-│   ├── seasonRoutes.js              # Rutas /seasons (Protegidas)
-│   └── serviceRoutes.js             # Rutas /services (Protegidas)
+│   ├── barberRoutes.js              # Rutas /barbers (Admin)
+│   ├── clientRoutes.js              # Rutas /cliente (Cliente)
+│   ├── dashboardRoutes.js           # Rutas /dashboard (Admin)
+│   ├── pricingRoutes.js             # Rutas /pricing (Admin)
+│   ├── pricingRuleRoutes.js         # Rutas /pricing-rules (Admin)
+│   ├── seasonRoutes.js              # Rutas /seasons (Admin)
+│   └── serviceRoutes.js             # Rutas /services (Admin)
+├── scripts/
+│   ├── seedAdmin.js                 # Promueve un usuario existente a rol admin
+│   └── seedDashboard.js             # Carga datos de prueba realistas para el Dashboard
+├── utils/
+│   └── pricing.js                   # Motor único de precios dinámicos y horarios
 ├── views/
-│   ├── auth/                        # Vistas de Login y Registro
-│   ├── barbers/                     # Vistas CRUD Barberos (index, create, edit)
-│   ├── pricing/                     # Vista del Cotizador del Core
-│   ├── pricing-rules/               # Vistas CRUD Reglas con dropdown relacional
-│   ├── seasons/                     # Vistas CRUD Temporadas
-│   ├── services/                    # Vistas CRUD Servicios
-│   └── index.ejs                    # Landing page del sistema
+│   ├── appointments/                # Gestión de citas (Admin)
+│   ├── auth/                        # Login y Registro
+│   ├── barbers/                     # CRUD Barberos
+│   ├── client/                      # Inicio, Reservar y Mis Citas (Cliente)
+│   ├── dashboard/                   # Panel de Estadísticas (Admin)
+│   ├── partials/                    # Barras de navegación reutilizables (admin / cliente)
+│   ├── pricing/                     # Cotizador del Core
+│   ├── pricing-rules/               # CRUD Reglas de Precio
+│   ├── seasons/                     # CRUD Temporadas
+│   └── services/                    # CRUD Servicios
 ├── .env.example                     # Plantilla de variables de entorno
 ├── Procfile                         # Comando de inicio para despliegue
 ├── render.yaml                      # Configuración de despliegue en Render
@@ -94,7 +125,7 @@ barber-manager/
 
 ---
 
-## 💻 Instalación y Ejecución Local
+## Instalación y Ejecución Local
 
 ### 1. Clonar el Repositorio
 ```bash
@@ -115,7 +146,16 @@ MONGO_URI=mongodb+srv://<usuario>:<password>@clusterbarber.dqimshg.mongodb.net/b
 SESSION_SECRET=clave_secreta_super_segura
 ```
 
-### 4. Iniciar la Aplicación
+### 4. Scripts Útiles (Opcional)
+```bash
+# Asignar rol administrador a una cuenta existente
+node scripts/seedAdmin.js correo@ejemplo.com
+
+# Poblar citas de demostración para visualizar estadísticas en el Dashboard
+node scripts/seedDashboard.js
+```
+
+### 5. Iniciar la Aplicación
 ```bash
 # Modo producción / estándar
 npm start
@@ -128,22 +168,27 @@ La aplicación estará disponible en: **`http://localhost:3000`**
 
 ---
 
-## 🌐 Rutas del Sistema
+## Rutas del Sistema
 
 | Ruta | Descripción | Acceso |
 |---|---|---|
-| `/` | Landing page principal | Público |
-| `/auth/login` | Inicio de sesión | Público |
-| `/auth/register` | Registro de administradores | Público |
-| `/services` | CRUD de Servicios de Barbería | Protegido (Admin) |
-| `/barbers` | CRUD de Barberos (Validación Cédula Back-End) | Protegido (Admin) |
-| `/seasons` | CRUD de Temporadas Especiales | Protegido (Admin) |
-| `/pricing-rules` | CRUD de Reglas de Precio (Dropdown foráneo) | Protegido (Admin) |
-| `/pricing` | Cotizador en Vivo del Core | Público / Demo |
+| `/` | Redirección al inicio de sesión | Público |
+| `/auth/login` | Inicio de sesión (redirige según rol) | Público |
+| `/auth/register` | Registro público de clientes | Público |
+| `/dashboard` | Dashboard de estadísticas, ganancias, comisiones y agenda | Solo Admin |
+| `/services` | CRUD de Servicios de Barbería | Solo Admin |
+| `/barbers` | CRUD de Barberos (Validación Cédula Back-End) | Solo Admin |
+| `/seasons` | CRUD de Temporadas Especiales | Solo Admin |
+| `/pricing-rules` | CRUD de Reglas de Precio (Dropdown foráneo) | Solo Admin |
+| `/pricing` | Cotizador en Vivo del Core | Solo Admin |
+| `/appointments` | Gestión y cambio de estado de citas | Solo Admin |
+| `/cliente` | Catálogo de servicios y barberos activos | Solo Cliente |
+| `/cliente/reservar` | Reserva de citas con disponibilidad y precio dinámico | Solo Cliente |
+| `/cliente/mis-citas` | Listado y cancelación de citas propias | Solo Cliente |
 
 ---
 
-## ☁️ Despliegue en la Nube (Render)
+## Despliegue en la Nube (Render)
 
 1. Conecta tu repositorio de GitHub a [Render.com](https://render.com).
 2. Crea un nuevo **Web Service**.
@@ -158,5 +203,5 @@ La aplicación estará disponible en: **`http://localhost:3000`**
 
 ---
 
-## 👤 Autor
+## Autor
 - **Deivy Molina**
